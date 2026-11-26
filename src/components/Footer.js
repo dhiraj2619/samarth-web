@@ -107,6 +107,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p>© <Suspense><Year /></Suspense> {profile?.companyName || "Samarth Enterprises"}. All rights reserved.</p>
         {profile?.gstNumber && <p>GSTIN: {profile.gstNumber}</p>}
+        <p>Website by <a href="https://dvtechnologies.online/" target="_blank" rel="noopener" className="font-medium underline underline-offset-4 transition-colors hover:text-white">DV Technologies</a></p>
       </div>
     </div>
   </footer>;
