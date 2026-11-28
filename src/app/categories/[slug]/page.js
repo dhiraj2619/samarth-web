@@ -1,10 +1,17 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
-import { findCategory, getCategoryProducts } from "@/lib/catalog";
-import { categoryPath } from "@/lib/slug";
+import { findCategory, getAllCategories, getCategoryProducts } from "@/lib/catalog";
+import { categoryPath, recordSlug } from "@/lib/slug";
+
+// Every category page is built ahead of time and refreshed from the cache every few
+// minutes, so opening a category shows its products at once instead of a loading screen.
+// A category added after the build is rendered on its first visit and cached from then on.
+export async function generateStaticParams() {
+  const categories = await getAllCategories();
+  return categories.filter(category => category?._id).map(category => ({ slug: recordSlug(category) }));
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -24,9 +31,7 @@ export default function CategoryPage({ params }) {
     <>
       <Navbar activeLink="Categories" />
       <main className="flex-1 bg-[#f8f7f2] py-8 sm:py-12">
-        <Suspense fallback={<CategorySkeleton />}>
-          <CategoryProducts params={params} />
-        </Suspense>
+        <CategoryProducts params={params} />
       </main>
     </>
   );
@@ -65,18 +70,5 @@ async function CategoryProducts({ params }) {
         <p className="text-gray-600">Products in this category are coming soon.</p>
         <Link href="/#categories" className="mt-4 inline-block font-semibold text-brand-700 hover:text-brand-800">Browse other categories</Link>
       </div>}
-  </div>;
-}
-
-function CategorySkeleton() {
-  return <div role="status" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <span className="sr-only">Loading products</span>
-    <div aria-hidden="true">
-      <div className="mb-6 h-4 w-48 animate-pulse rounded bg-gray-200 motion-reduce:animate-none" />
-      <div className="h-9 w-64 animate-pulse rounded bg-gray-200 motion-reduce:animate-none" />
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-        {[0, 1, 2, 3].map(key => <div key={key} className="rounded-2xl border border-[#f1e6d6] bg-white p-5"><div className="aspect-square animate-pulse rounded-xl bg-gray-100 motion-reduce:animate-none" /><div className="mt-5 h-5 w-3/4 rounded bg-gray-100" /><div className="mt-3 h-12 rounded bg-gray-50" /></div>)}
-      </div>
-    </div>
   </div>;
 }
